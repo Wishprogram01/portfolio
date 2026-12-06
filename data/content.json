@@ -1,0 +1,65 @@
+{
+  "profile": {
+    "name": "Muhd Darwisy Amsyar",
+    "role": "Web Developer",
+    "school": "Diploma Komputeran, Semester 2 (current), Kolej Vokasional Sungai Petani 1",
+    "bio": "I love exploring new technology.",
+    "photoUrl": "/src/assets/images/hero_developer_portrait_1796561352064.jpg"
+  },
+  "techStack": [
+    {
+      "id": "tech-html",
+      "name": "HTML",
+      "category": "Frontend"
+    },
+    {
+      "id": "tech-css",
+      "name": "CSS",
+      "category": "Frontend"
+    },
+    {
+      "id": "tech-js",
+      "name": "JavaScript",
+      "category": "Frontend"
+    },
+    {
+      "id": "tech-php",
+      "name": "PHP",
+      "category": "Backend"
+    },
+    {
+      "id": "tech-java",
+      "name": "Java",
+      "category": "Backend"
+    },
+    {
+      "id": "tech-mysql",
+      "name": "MySQL",
+      "category": "Database"
+    },
+    {
+      "id": "tech-rust",
+      "name": "Rust",
+      "category": "Systems"
+    },
+    {
+      "id": "tech-laravel",
+      "name": "Laravel",
+      "category": "Framework"
+    },
+    {
+      "id": "tech-nextjs",
+      "name": "Next.js",
+      "category": "Framework"
+    }
+  ],
+  "projects": [],
+  "certificates": [],
+  "contacts": {
+    "email": "",
+    "github": "",
+    "linkedin": "",
+    "instagram": "",
+    "whatsapp": ""
+  }
+}
