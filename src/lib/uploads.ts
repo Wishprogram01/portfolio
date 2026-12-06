@@ -2,7 +2,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { put } from '@vercel/blob';
-import { detectImageExtension } from './validation';
+import { detectImageExtension } from './validation.js';
 
 export const MAX_UPLOAD_BYTES = 5 * 1024 * 1024; // 5MB
 export const LOCAL_UPLOADS_DIR = path.resolve(process.cwd(), 'public', 'uploads');
