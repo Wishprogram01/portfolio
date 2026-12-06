@@ -13,28 +13,28 @@ import {
   verifyPasswordHash,
   verifyPlainPassword,
   verifySessionToken,
-} from '../lib/auth';
+} from '../lib/auth.js';
 import {
   getStorageMode,
   readClaimedAdminHash,
   readPortfolioContent,
   saveClaimedAdminHashOnce,
   writePortfolioContent,
-} from '../lib/storage';
+} from '../lib/storage.js';
 import {
   getUploadMode,
   LOCAL_UPLOADS_DIR,
   MAX_UPLOAD_BYTES,
   saveUploadedImage,
-} from '../lib/uploads';
+} from '../lib/uploads.js';
 import {
   validateCertificateInput,
   validateContactsInput,
   validateProfileInput,
   validateProjectInput,
   validateTechItemInput,
-} from '../lib/validation';
-import type { AuthStatus } from '../types/portfolio';
+} from '../lib/validation.js';
+import type { AuthStatus } from '../types/portfolio.js';
 
 const upload = multer({
   storage: multer.memoryStorage(),
