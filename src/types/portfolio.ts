@@ -52,6 +52,6 @@ export interface AuthStatus {
   authenticated: boolean;
   needsSetup: boolean;
   passwordSource: 'env' | 'claimed' | 'unconfigured';
-  storageMode: 'postgres' | 'local-json';
+  storageMode: 'postgres' | 'vercel-blob' | 'local-json';
   uploadMode: 'vercel-blob' | 'local-uploads';
 }
