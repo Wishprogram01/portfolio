@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { neon } from '@neondatabase/serverless';
-import type { PortfolioContent } from '../types/portfolio';
+import type { PortfolioContent } from '../types/portfolio.js';
 
 export const DEFAULT_PORTFOLIO_CONTENT: PortfolioContent = {
   profile: {
