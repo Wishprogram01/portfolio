@@ -41,12 +41,22 @@ export async function saveUploadedImage(
     return { url: blob.url, mode: 'vercel-blob' };
   }
 
-  await fs.mkdir(LOCAL_UPLOADS_DIR, { recursive: true });
-  const resolvedTarget = path.resolve(LOCAL_UPLOADS_DIR, filename);
-  if (!resolvedTarget.startsWith(LOCAL_UPLOADS_DIR + path.sep)) {
-    throw new Error('Invalid upload destination path.');
-  }
+  try {
+    await fs.mkdir(LOCAL_UPLOADS_DIR, { recursive: true });
+    const resolvedTarget = path.resolve(LOCAL_UPLOADS_DIR, filename);
+    if (!resolvedTarget.startsWith(LOCAL_UPLOADS_DIR + path.sep)) {
+      throw new Error('Invalid upload destination path.');
+    }
 
-  await fs.writeFile(resolvedTarget, buffer);
-  return { url: `/uploads/${filename}`, mode: 'local-uploads' };
+    await fs.writeFile(resolvedTarget, buffer);
+    return { url: `/uploads/${filename}`, mode: 'local-uploads' };
+  } catch (err) {
+    const code = (err as NodeJS.ErrnoException | null)?.code;
+    if (code === 'EROFS' || code === 'EACCES' || code === 'EPERM') {
+      throw new Error(
+        'Server filesystem is read-only. Connect Vercel Blob (BLOB_READ_WRITE_TOKEN) in Vercel Storage and redeploy to enable image uploads.'
+      );
+    }
+    throw err;
+  }
 }
