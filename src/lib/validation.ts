@@ -4,7 +4,7 @@ import type {
   Profile,
   Project,
   TechItem,
-} from '../types/portfolio';
+} from '../types/portfolio.js';
 
 export type ValidationResult<T> =
   | { ok: true; data: T }
