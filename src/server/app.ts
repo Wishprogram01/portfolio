@@ -19,6 +19,7 @@ import {
   readClaimedAdminHash,
   readPortfolioContent,
   saveClaimedAdminHashOnce,
+  StorageConfigError,
   writePortfolioContent,
 } from '../lib/storage.js';
 import {
@@ -74,6 +75,14 @@ function requireAdmin(req: Request, res: Response, next: NextFunction): void {
     return;
   }
   next();
+}
+
+function respondServerError(res: Response, err: unknown, fallbackMessage: string): void {
+  if (err instanceof StorageConfigError) {
+    res.status(err.statusCode).json({ error: err.message });
+    return;
+  }
+  res.status(500).json({ error: fallbackMessage });
 }
 
 export function createApp(): express.Express {
@@ -158,7 +167,7 @@ export function createApp(): express.Express {
       res.json({ ok: true });
     } catch (err) {
       console.error('Admin setup failed:', err);
-      res.status(500).json({ error: 'Failed to set up admin password.' });
+      respondServerError(res, err, 'Failed to set up admin password.');
     }
   });
 
@@ -219,7 +228,7 @@ export function createApp(): express.Express {
       res.json(saved);
     } catch (err) {
       console.error('Profile update failed:', err);
-      res.status(500).json({ error: 'Failed to save profile.' });
+      respondServerError(res, err, 'Failed to save profile.');
     }
   });
 
@@ -238,7 +247,7 @@ export function createApp(): express.Express {
       res.status(201).json({ item, content: saved });
     } catch (err) {
       console.error('Add tech failed:', err);
-      res.status(500).json({ error: 'Failed to add technology.' });
+      respondServerError(res, err, 'Failed to add technology.');
     }
   });
 
@@ -260,7 +269,7 @@ export function createApp(): express.Express {
       res.json(saved);
     } catch (err) {
       console.error('Update tech failed:', err);
-      res.status(500).json({ error: 'Failed to update technology.' });
+      respondServerError(res, err, 'Failed to update technology.');
     }
   });
 
@@ -277,7 +286,7 @@ export function createApp(): express.Express {
       res.json(saved);
     } catch (err) {
       console.error('Delete tech failed:', err);
-      res.status(500).json({ error: 'Failed to delete technology.' });
+      respondServerError(res, err, 'Failed to delete technology.');
     }
   });
 
@@ -300,7 +309,7 @@ export function createApp(): express.Express {
       res.status(201).json({ project, content: saved });
     } catch (err) {
       console.error('Create project failed:', err);
-      res.status(500).json({ error: 'Failed to create project.' });
+      respondServerError(res, err, 'Failed to create project.');
     }
   });
 
@@ -325,7 +334,7 @@ export function createApp(): express.Express {
       res.json(saved);
     } catch (err) {
       console.error('Update project failed:', err);
-      res.status(500).json({ error: 'Failed to update project.' });
+      respondServerError(res, err, 'Failed to update project.');
     }
   });
 
@@ -342,7 +351,7 @@ export function createApp(): express.Express {
       res.json(saved);
     } catch (err) {
       console.error('Delete project failed:', err);
-      res.status(500).json({ error: 'Failed to delete project.' });
+      respondServerError(res, err, 'Failed to delete project.');
     }
   });
 
@@ -365,7 +374,7 @@ export function createApp(): express.Express {
       res.status(201).json({ certificate, content: saved });
     } catch (err) {
       console.error('Create certificate failed:', err);
-      res.status(500).json({ error: 'Failed to create certificate.' });
+      respondServerError(res, err, 'Failed to create certificate.');
     }
   });
 
@@ -390,7 +399,7 @@ export function createApp(): express.Express {
       res.json(saved);
     } catch (err) {
       console.error('Update certificate failed:', err);
-      res.status(500).json({ error: 'Failed to update certificate.' });
+      respondServerError(res, err, 'Failed to update certificate.');
     }
   });
 
@@ -407,7 +416,7 @@ export function createApp(): express.Express {
       res.json(saved);
     } catch (err) {
       console.error('Delete certificate failed:', err);
-      res.status(500).json({ error: 'Failed to delete certificate.' });
+      respondServerError(res, err, 'Failed to delete certificate.');
     }
   });
 
@@ -425,7 +434,7 @@ export function createApp(): express.Express {
       res.json(saved);
     } catch (err) {
       console.error('Contacts update failed:', err);
-      res.status(500).json({ error: 'Failed to save contact links.' });
+      respondServerError(res, err, 'Failed to save contact links.');
     }
   });
 
