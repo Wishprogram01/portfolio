@@ -39,12 +39,41 @@ const ADMIN_AUTH_FILE = path.join(DATA_DIR, '.admin-auth.json');
 
 let pgInitialized = false;
 
+export class StorageConfigError extends Error {
+  statusCode = 503;
+  constructor(message: string) {
+    super(message);
+    this.name = 'StorageConfigError';
+  }
+}
+
+function isReadOnlyFsError(err: unknown): boolean {
+  const code = (err as NodeJS.ErrnoException | null)?.code;
+  return code === 'EROFS' || code === 'EACCES' || code === 'EPERM';
+}
+
+export function getDatabaseUrl(): string | null {
+  const candidates = [
+    process.env.DATABASE_URL,
+    process.env.POSTGRES_URL,
+    process.env.STORAGE_DATABASE_URL,
+    process.env.NEON_DATABASE_URL,
+    process.env.DATABASE_URL_UNPOOLED,
+    process.env.POSTGRES_URL_NON_POOLING,
+  ];
+  for (const candidate of candidates) {
+    const trimmed = candidate?.trim();
+    if (trimmed) return trimmed;
+  }
+  return null;
+}
+
 export function getStorageMode(): 'postgres' | 'local-json' {
-  return process.env.DATABASE_URL?.trim() ? 'postgres' : 'local-json';
+  return getDatabaseUrl() ? 'postgres' : 'local-json';
 }
 
 function getSqlClient() {
-  const url = process.env.DATABASE_URL?.trim();
+  const url = getDatabaseUrl();
   if (!url) return null;
   return neon(url);
 }
@@ -146,8 +175,17 @@ export async function writePortfolioContent(content: PortfolioContent): Promise<
     return normalized;
   }
 
-  await atomicWriteJson(CONTENT_FILE, normalized);
-  return normalized;
+  try {
+    await atomicWriteJson(CONTENT_FILE, normalized);
+    return normalized;
+  } catch (err) {
+    if (isReadOnlyFsError(err)) {
+      throw new StorageConfigError(
+        'Server filesystem is read-only. Connect Neon Postgres (DATABASE_URL or POSTGRES_URL) in Vercel Storage and redeploy to save changes.'
+      );
+    }
+    throw err;
+  }
 }
 
 export async function readClaimedAdminHash(): Promise<string | null> {
@@ -185,8 +223,8 @@ export async function saveClaimedAdminHashOnce(passwordHash: string): Promise<bo
     return inserted.length > 0;
   }
 
-  await fs.mkdir(DATA_DIR, { recursive: true });
   try {
+    await fs.mkdir(DATA_DIR, { recursive: true });
     const handle = await fs.open(ADMIN_AUTH_FILE, 'wx');
     try {
       await handle.writeFile(JSON.stringify({ passwordHash }, null, 2) + '\n', 'utf8');
@@ -197,6 +235,11 @@ export async function saveClaimedAdminHashOnce(passwordHash: string): Promise<bo
   } catch (err) {
     if ((err as NodeJS.ErrnoException).code === 'EEXIST') {
       return false;
+    }
+    if (isReadOnlyFsError(err)) {
+      throw new StorageConfigError(
+        'Server filesystem is read-only. Connect Neon Postgres (DATABASE_URL or POSTGRES_URL) in Vercel Storage or set ADMIN_PASSWORD and SESSION_SECRET in Vercel Environment Variables, then redeploy.'
+      );
     }
     throw err;
   }
