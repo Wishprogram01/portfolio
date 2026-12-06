@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { neon } from '@neondatabase/serverless';
+import { list, put } from '@vercel/blob';
 import type { PortfolioContent } from '../types/portfolio.js';
 
 export const DEFAULT_PORTFOLIO_CONTENT: PortfolioContent = {
@@ -68,8 +69,16 @@ export function getDatabaseUrl(): string | null {
   return null;
 }
 
-export function getStorageMode(): 'postgres' | 'local-json' {
-  return getDatabaseUrl() ? 'postgres' : 'local-json';
+const BLOB_CONTENT_PATH = 'portfolio/content.json';
+
+function hasBlobStorageToken(): boolean {
+  return Boolean(process.env.BLOB_READ_WRITE_TOKEN?.trim());
+}
+
+export function getStorageMode(): 'postgres' | 'vercel-blob' | 'local-json' {
+  if (getDatabaseUrl()) return 'postgres';
+  if (hasBlobStorageToken()) return 'vercel-blob';
+  return 'local-json';
 }
 
 function getSqlClient() {
@@ -147,6 +156,22 @@ export async function readPortfolioContent(): Promise<PortfolioContent> {
     return seed;
   }
 
+  if (hasBlobStorageToken()) {
+    try {
+      const { blobs } = await list({ prefix: BLOB_CONTENT_PATH, limit: 5 });
+      const exact = blobs.find((b) => b.pathname === BLOB_CONTENT_PATH) ?? blobs[0];
+      if (exact?.url) {
+        const res = await fetch(`${exact.url}?t=${Date.now()}`, { cache: 'no-store' });
+        if (res.ok) {
+          return normalizeLoadedContent(await res.json());
+        }
+      }
+    } catch (err) {
+      console.error('Failed to read portfolio content from Vercel Blob:', err);
+    }
+    return structuredClone(DEFAULT_PORTFOLIO_CONTENT);
+  }
+
   try {
     const raw = await fs.readFile(CONTENT_FILE, 'utf8');
     return normalizeLoadedContent(JSON.parse(raw));
@@ -175,13 +200,24 @@ export async function writePortfolioContent(content: PortfolioContent): Promise<
     return normalized;
   }
 
+  if (hasBlobStorageToken()) {
+    await put(BLOB_CONTENT_PATH, JSON.stringify(normalized, null, 2), {
+      access: 'public',
+      contentType: 'application/json',
+      addRandomSuffix: false,
+      allowOverwrite: true,
+      cacheControlMaxAge: 0,
+    });
+    return normalized;
+  }
+
   try {
     await atomicWriteJson(CONTENT_FILE, normalized);
     return normalized;
   } catch (err) {
     if (isReadOnlyFsError(err)) {
       throw new StorageConfigError(
-        'Server filesystem is read-only. Connect Neon Postgres (DATABASE_URL or POSTGRES_URL) in Vercel Storage and redeploy to save changes.'
+        'Server filesystem is read-only. Connect Vercel Blob (BLOB_READ_WRITE_TOKEN) or Neon Postgres (DATABASE_URL) in Vercel Storage and redeploy to save changes.'
       );
     }
     throw err;
