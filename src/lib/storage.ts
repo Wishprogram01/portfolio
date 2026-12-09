@@ -11,6 +11,7 @@ export const DEFAULT_PORTFOLIO_CONTENT: PortfolioContent = {
     school: 'Diploma Komputeran, Semester 2 (current), Kolej Vokasional Sungai Petani 1',
     bio: 'I love exploring new technology.',
     photoUrl: '/src/assets/images/hero_developer_portrait_1796561352064.jpg',
+    heroImageUrl: '/src/assets/images/hero_twilight_mountains_1796563364490.jpg',
   },
   techStack: [
     { id: 'tech-html', name: 'HTML', category: 'Frontend' },
@@ -25,6 +26,7 @@ export const DEFAULT_PORTFOLIO_CONTENT: PortfolioContent = {
   ],
   projects: [],
   certificates: [],
+  gallery: [],
   contacts: {
     email: '',
     github: '',
@@ -114,12 +116,14 @@ function normalizeLoadedContent(raw: unknown): PortfolioContent {
       school: obj.profile?.school ?? DEFAULT_PORTFOLIO_CONTENT.profile.school,
       bio: obj.profile?.bio ?? DEFAULT_PORTFOLIO_CONTENT.profile.bio,
       photoUrl: obj.profile?.photoUrl ?? DEFAULT_PORTFOLIO_CONTENT.profile.photoUrl,
+      heroImageUrl: obj.profile?.heroImageUrl ?? DEFAULT_PORTFOLIO_CONTENT.profile.heroImageUrl,
     },
     techStack: Array.isArray(obj.techStack)
       ? obj.techStack
       : structuredClone(DEFAULT_PORTFOLIO_CONTENT.techStack),
     projects: Array.isArray(obj.projects) ? obj.projects : [],
     certificates: Array.isArray(obj.certificates) ? obj.certificates : [],
+    gallery: Array.isArray(obj.gallery) ? obj.gallery : [],
     contacts: {
       email: obj.contacts?.email ?? '',
       github: obj.contacts?.github ?? '',

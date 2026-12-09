@@ -84,7 +84,7 @@ export function AdminAuthGate({
           <p className="mt-2 text-sm leading-relaxed text-zinc-400">
             {isSetup
               ? 'No ADMIN_PASSWORD environment variable is set yet. Choose an admin password to protect this dashboard.'
-              : 'Enter your admin password to manage profile details, tech stack, projects, certificates, and contact links.'}
+              : 'Enter your admin password to manage profile details, skills, projects, certificates, and contact links.'}
           </p>
 
           <form onSubmit={handleSubmit} className="mt-6 space-y-4" noValidate>

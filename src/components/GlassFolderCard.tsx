@@ -35,18 +35,15 @@ export function GlassFolderCard({
   const rootRef = useRef<HTMLDivElement>(null);
   const [hovered, setHovered] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
     const onPointerDown = (e: MouseEvent) => {
       if (rootRef.current && !rootRef.current.contains(e.target as Node)) {
-        setMenuOpen(false);
         setIsOpen(false);
       }
     };
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        setMenuOpen(false);
         setIsOpen(false);
       }
     };
@@ -85,7 +82,7 @@ export function GlassFolderCard({
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       className={`relative mx-auto w-full max-w-[360px] pt-10 select-none ${
-        isOpen || menuOpen ? 'z-30' : hovered ? 'z-20' : 'z-10'
+        isOpen ? 'z-30' : hovered ? 'z-20' : 'z-10'
       }`}
     >
       {/* Hidden SVG clipPaths for exact notched folder front pocket */}
@@ -130,10 +127,6 @@ export function GlassFolderCard({
         <div
           className="absolute inset-x-5 top-10 bottom-5 z-10 cursor-pointer"
           onClick={() => {
-            if (menuOpen) {
-              setMenuOpen(false);
-              return;
-            }
             setIsOpen((prev) => !prev);
           }}
         >
@@ -152,7 +145,7 @@ export function GlassFolderCard({
               translateX = offsetFromMid * 10;
               rotate = -6 + idx * 4.2;
               scale = 0.96 + idx * 0.022;
-            } else if (hovered || menuOpen) {
+            } else if (hovered) {
               // Image 2 & Image 3: Smooth hover lift & subtle fan peeking out
               translateY = -24 + idx * 11;
               translateX = offsetFromMid * 4;
@@ -176,7 +169,7 @@ export function GlassFolderCard({
                     ? 'border-white/15 bg-[#161B29] text-zinc-200'
                     : accentClass
                 } ${
-                  isOpen || hovered || menuOpen
+                  isOpen || hovered
                     ? 'brightness-100'
                     : depthFromFront === 0
                       ? 'brightness-75'
@@ -252,10 +245,6 @@ export function GlassFolderCard({
         {/* 3. Front Translucent Frosted Glass Pocket (top-left notched silhouette matching reference) */}
         <div
           onClick={() => {
-            if (menuOpen) {
-              setMenuOpen(false);
-              return;
-            }
             setIsOpen((prev) => !prev);
           }}
           style={{
@@ -307,15 +296,15 @@ export function GlassFolderCard({
           <div className="pointer-events-auto relative">
             <button
               type="button"
-              aria-label={`Folder actions for ${label}`}
-              aria-haspopup="menu"
-              aria-expanded={menuOpen}
+              title={`Explore all ${label}`}
+              aria-label={`Explore all ${label}`}
               onClick={(e) => {
                 e.stopPropagation();
-                setMenuOpen((prev) => !prev);
+                setIsOpen(false);
+                onExploreAll();
               }}
-              className={`flex h-12 w-12 cursor-pointer items-center justify-center rounded-2xl border bg-[#1B1E28]/85 text-white backdrop-blur-md transition-all duration-200 hover:bg-[#252A38] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 ${
-                isOpen || menuOpen
+              className={`flex h-12 w-12 cursor-pointer items-center justify-center rounded-2xl border bg-[#1B1E28]/85 text-white backdrop-blur-md transition-all duration-200 hover:border-blue-400 hover:bg-[#252A38] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 ${
+                isOpen
                   ? 'border-blue-500 ring-2 ring-blue-500/45'
                   : 'border-white/15'
               }`}
@@ -326,40 +315,6 @@ export function GlassFolderCard({
                 <span className="h-[7px] w-[7px] rounded-full border-[1.6px] border-white/90" />
               </span>
             </button>
-
-            {/* Context Popover Menu matching Image 2 ("Open folder" + "Explore All ...") */}
-            {menuOpen && (
-              <div
-                role="menu"
-                aria-label={`${label} folder menu`}
-                onClick={(e) => e.stopPropagation()}
-                className="absolute right-0 bottom-14 z-50 w-52 rounded-2xl border border-white/15 bg-[#1B1D24]/95 p-1.5 text-left shadow-[0_18px_42px_rgba(0,0,0,0.7)] backdrop-blur-xl"
-              >
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={() => {
-                    setIsOpen((prev) => !prev);
-                    setMenuOpen(false);
-                  }}
-                  className="flex min-h-10 w-full cursor-pointer items-center rounded-xl px-3.5 py-2 text-sm font-medium text-white transition-colors hover:bg-white/12"
-                >
-                  {isOpen ? 'Close folder' : 'Open folder'}
-                </button>
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={() => {
-                    setMenuOpen(false);
-                    setIsOpen(false);
-                    onExploreAll();
-                  }}
-                  className="flex min-h-10 w-full cursor-pointer items-center rounded-xl px-3.5 py-2 text-sm font-medium text-zinc-200 transition-colors hover:bg-white/12 hover:text-white"
-                >
-                  Explore All {label}
-                </button>
-              </div>
-            )}
           </div>
         </div>
       </div>

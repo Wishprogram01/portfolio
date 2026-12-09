@@ -5,8 +5,10 @@ import { Footer } from './components/Footer';
 import { HeroAbout, type PortfolioTab } from './components/HeroAbout';
 import { Navbar } from './components/Navbar';
 import { ParallaxHero } from './components/ParallaxHero';
+import { PhotoMontageSection } from './components/PhotoMontageSection';
 import { PortfolioSection } from './components/PortfolioSection';
 import { fetchPortfolioContent } from './lib/api';
+import { useSmoothScroll } from './lib/useSmoothScroll';
 import type { PortfolioContent } from './types/portfolio';
 
 function isAdminPath(pathname: string): boolean {
@@ -18,6 +20,9 @@ export default function App() {
   const [content, setContent] = useState<PortfolioContent | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [portfolioTab, setPortfolioTab] = useState<PortfolioTab>('projects');
+  const isAdmin = isAdminPath(pathname);
+
+  useSmoothScroll(!isAdmin && Boolean(content));
 
   const loadContent = useCallback(async () => {
     setError(null);
@@ -91,7 +96,7 @@ export default function App() {
     <div className="min-h-screen bg-[#030712] text-white">
       <Navbar />
       <main>
-        <ParallaxHero />
+        <ParallaxHero heroImageUrl={content.profile.heroImageUrl} />
         <HeroAbout
           profile={content.profile}
           techStack={content.techStack}
@@ -105,6 +110,11 @@ export default function App() {
           projects={content.projects}
           certificates={content.certificates}
           techStack={content.techStack}
+        />
+        <PhotoMontageSection
+          gallery={content.gallery}
+          projects={content.projects}
+          certificates={content.certificates}
         />
         <ContactSection contacts={content.contacts} />
       </main>

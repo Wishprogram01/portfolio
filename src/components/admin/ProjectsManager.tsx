@@ -1,4 +1,4 @@
-import { Pencil, Plus, Trash2, Upload, X } from 'lucide-react';
+import { Folder, FolderCheck, Pencil, Plus, Trash2, Upload, X } from 'lucide-react';
 import { type ChangeEvent, type FormEvent, useState } from 'react';
 import {
   createProject,
@@ -21,8 +21,10 @@ export function ProjectsManager({ projects, onUpdated }: ProjectsManagerProps) {
   const [imageUrl, setImageUrl] = useState('');
   const [liveUrl, setLiveUrl] = useState('');
   const [githubUrl, setGithubUrl] = useState('');
+  const [showInFolder, setShowInFolder] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [togglingId, setTogglingId] = useState<string | null>(null);
   const [status, setStatus] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
   function resetForm() {
@@ -33,6 +35,7 @@ export function ProjectsManager({ projects, onUpdated }: ProjectsManagerProps) {
     setImageUrl('');
     setLiveUrl('');
     setGithubUrl('');
+    setShowInFolder(false);
   }
 
   function startEdit(project: Project) {
@@ -43,6 +46,7 @@ export function ProjectsManager({ projects, onUpdated }: ProjectsManagerProps) {
     setImageUrl(project.imageUrl);
     setLiveUrl(project.liveUrl);
     setGithubUrl(project.githubUrl);
+    setShowInFolder(Boolean(project.showInFolder));
     setStatus(null);
   }
 
@@ -85,6 +89,7 @@ export function ProjectsManager({ projects, onUpdated }: ProjectsManagerProps) {
       imageUrl: imageUrl.trim(),
       liveUrl: liveUrl.trim(),
       githubUrl: githubUrl.trim(),
+      showInFolder,
     };
 
     setSaving(true);
@@ -106,6 +111,37 @@ export function ProjectsManager({ projects, onUpdated }: ProjectsManagerProps) {
       });
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function handleToggleFolder(project: Project) {
+    setStatus(null);
+    setTogglingId(project.id);
+    try {
+      const nextValue = !project.showInFolder;
+      const updated = await updateProject(project.id, {
+        title: project.title,
+        description: project.description,
+        techTags: project.techTags,
+        imageUrl: project.imageUrl,
+        liveUrl: project.liveUrl,
+        githubUrl: project.githubUrl,
+        showInFolder: nextValue,
+      });
+      onUpdated(updated);
+      setStatus({
+        type: 'success',
+        text: nextValue
+          ? `${project.title} pinned to Projects folder.`
+          : `${project.title} removed from Projects folder.`,
+      });
+    } catch (err) {
+      setStatus({
+        type: 'error',
+        text: err instanceof Error ? err.message : 'Failed to update folder visibility.',
+      });
+    } finally {
+      setTogglingId(null);
     }
   }
 
@@ -262,6 +298,16 @@ export function ProjectsManager({ projects, onUpdated }: ProjectsManagerProps) {
           )}
         </div>
 
+        <label className="inline-flex cursor-pointer items-center gap-2.5 text-sm font-medium text-zinc-800">
+          <input
+            type="checkbox"
+            checked={showInFolder}
+            onChange={(e) => setShowInFolder(e.target.checked)}
+            className="h-4 w-4 rounded border-zinc-300 text-blue-600 focus:ring-blue-500"
+          />
+          <span>Show in Projects folder preview (others viewable via the &ldquo;...&rdquo; button)</span>
+        </label>
+
         {status && (
           <p
             role={status.type === 'error' ? 'alert' : 'status'}
@@ -324,6 +370,24 @@ export function ProjectsManager({ projects, onUpdated }: ProjectsManagerProps) {
               </div>
 
               <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  disabled={togglingId === project.id}
+                  onClick={() => handleToggleFolder(project)}
+                  title={project.showInFolder ? 'Remove from folder preview' : 'Show in folder preview'}
+                  className={`inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition-colors disabled:opacity-60 ${
+                    project.showInFolder
+                      ? 'border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100'
+                      : 'border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950'
+                  }`}
+                >
+                  {project.showInFolder ? (
+                    <FolderCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                  ) : (
+                    <Folder className="h-3.5 w-3.5" aria-hidden="true" />
+                  )}
+                  <span>{project.showInFolder ? 'In Folder' : 'Folder'}</span>
+                </button>
                 <button
                   type="button"
                   onClick={() => startEdit(project)}

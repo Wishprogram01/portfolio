@@ -5,6 +5,7 @@ import type { AuthStatus, PortfolioContent } from '../types/portfolio';
 import { AdminAuthGate } from './admin/AdminAuthGate';
 import { CertificatesManager } from './admin/CertificatesManager';
 import { ContactsForm } from './admin/ContactsForm';
+import { GalleryManager } from './admin/GalleryManager';
 import { ProfileForm } from './admin/ProfileForm';
 import { ProjectsManager } from './admin/ProjectsManager';
 import { TechStackManager } from './admin/TechStackManager';
@@ -15,13 +16,14 @@ interface AdminPageProps {
   onBackToSite: () => void;
 }
 
-type AdminTab = 'profile' | 'stack' | 'projects' | 'certificates' | 'contacts';
+type AdminTab = 'profile' | 'stack' | 'projects' | 'certificates' | 'gallery' | 'contacts';
 
 const ADMIN_TABS: Array<{ id: AdminTab; label: string }> = [
   { id: 'profile', label: 'Profile' },
-  { id: 'stack', label: 'Tech Stack' },
+  { id: 'stack', label: 'My Skill' },
   { id: 'projects', label: 'Projects' },
   { id: 'certificates', label: 'Certificates' },
+  { id: 'gallery', label: 'Photo Montage' },
   { id: 'contacts', label: 'Contact Links' },
 ];
 
@@ -176,6 +178,9 @@ export function AdminPage({
               certificates={content.certificates}
               onUpdated={onContentUpdated}
             />
+          )}
+          {activeTab === 'gallery' && (
+            <GalleryManager gallery={content.gallery} onUpdated={onContentUpdated} />
           )}
           {activeTab === 'contacts' && (
             <ContactsForm contacts={content.contacts} onUpdated={onContentUpdated} />

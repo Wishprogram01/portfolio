@@ -1,4 +1,4 @@
-import { Pencil, Plus, Trash2, Upload, X } from 'lucide-react';
+import { Folder, FolderCheck, Pencil, Plus, Trash2, Upload, X } from 'lucide-react';
 import { type ChangeEvent, type FormEvent, useState } from 'react';
 import {
   createCertificate,
@@ -22,8 +22,10 @@ export function CertificatesManager({
   const [issuer, setIssuer] = useState('');
   const [date, setDate] = useState('');
   const [imageUrl, setImageUrl] = useState('');
+  const [showInFolder, setShowInFolder] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [togglingId, setTogglingId] = useState<string | null>(null);
   const [status, setStatus] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
   function resetForm() {
@@ -32,6 +34,7 @@ export function CertificatesManager({
     setIssuer('');
     setDate('');
     setImageUrl('');
+    setShowInFolder(false);
   }
 
   function startEdit(cert: Certificate) {
@@ -40,6 +43,7 @@ export function CertificatesManager({
     setIssuer(cert.issuer);
     setDate(cert.date);
     setImageUrl(cert.imageUrl);
+    setShowInFolder(Boolean(cert.showInFolder));
     setStatus(null);
   }
 
@@ -77,6 +81,7 @@ export function CertificatesManager({
       issuer: issuer.trim(),
       date: date.trim(),
       imageUrl: imageUrl.trim(),
+      showInFolder,
     };
 
     setSaving(true);
@@ -98,6 +103,35 @@ export function CertificatesManager({
       });
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function handleToggleFolder(cert: Certificate) {
+    setStatus(null);
+    setTogglingId(cert.id);
+    try {
+      const nextValue = !cert.showInFolder;
+      const updated = await updateCertificate(cert.id, {
+        title: cert.title,
+        issuer: cert.issuer,
+        date: cert.date,
+        imageUrl: cert.imageUrl,
+        showInFolder: nextValue,
+      });
+      onUpdated(updated);
+      setStatus({
+        type: 'success',
+        text: nextValue
+          ? `${cert.title} pinned to Certificates folder.`
+          : `${cert.title} removed from Certificates folder.`,
+      });
+    } catch (err) {
+      setStatus({
+        type: 'error',
+        text: err instanceof Error ? err.message : 'Failed to update folder visibility.',
+      });
+    } finally {
+      setTogglingId(null);
     }
   }
 
@@ -225,6 +259,16 @@ export function CertificatesManager({
           )}
         </div>
 
+        <label className="inline-flex cursor-pointer items-center gap-2.5 text-sm font-medium text-zinc-800">
+          <input
+            type="checkbox"
+            checked={showInFolder}
+            onChange={(e) => setShowInFolder(e.target.checked)}
+            className="h-4 w-4 rounded border-zinc-300 text-blue-600 focus:ring-blue-500"
+          />
+          <span>Show in Certificates folder preview (others viewable via the &ldquo;...&rdquo; button)</span>
+        </label>
+
         {status && (
           <p
             role={status.type === 'error' ? 'alert' : 'status'}
@@ -285,6 +329,24 @@ export function CertificatesManager({
               </div>
 
               <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  disabled={togglingId === cert.id}
+                  onClick={() => handleToggleFolder(cert)}
+                  title={cert.showInFolder ? 'Remove from folder preview' : 'Show in folder preview'}
+                  className={`inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition-colors disabled:opacity-60 ${
+                    cert.showInFolder
+                      ? 'border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100'
+                      : 'border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950'
+                  }`}
+                >
+                  {cert.showInFolder ? (
+                    <FolderCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                  ) : (
+                    <Folder className="h-3.5 w-3.5" aria-hidden="true" />
+                  )}
+                  <span>{cert.showInFolder ? 'In Folder' : 'Folder'}</span>
+                </button>
                 <button
                   type="button"
                   onClick={() => startEdit(cert)}

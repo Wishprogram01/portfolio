@@ -47,35 +47,37 @@ export function HeroAbout({
     ? profile.school.split(',').slice(0, -1).join(',').trim()
     : profile.role;
 
-  const projectCards = useMemo<FolderPreviewCard[]>(
-    () =>
-      projects.slice(0, 4).map((project, idx) => ({
-        id: project.id,
-        title: project.title,
-        subtitle: project.techTags.join(' · ') || 'Web Project',
-        imageUrl: project.imageUrl || undefined,
-        accent: ACCENT_CYCLE[idx % ACCENT_CYCLE.length],
-        items: project.techTags.slice(0, 3),
-      })),
-    [projects]
-  );
+  const projectCards = useMemo<FolderPreviewCard[]>(() => {
+    const selected = projects.filter((p) => p.showInFolder);
+    const source = selected.length > 0 ? selected : projects;
+    return source.slice(0, 4).map((project, idx) => ({
+      id: project.id,
+      title: project.title,
+      subtitle: project.techTags.join(' · ') || 'Web Project',
+      imageUrl: project.imageUrl || undefined,
+      accent: ACCENT_CYCLE[idx % ACCENT_CYCLE.length],
+      items: project.techTags.slice(0, 3),
+    }));
+  }, [projects]);
 
-  const certificateCards = useMemo<FolderPreviewCard[]>(
-    () =>
-      certificates.slice(0, 4).map((cert, idx) => ({
-        id: cert.id,
-        title: cert.title,
-        subtitle: `${cert.issuer} · ${cert.date}`,
-        imageUrl: cert.imageUrl || undefined,
-        accent: ACCENT_CYCLE[idx % ACCENT_CYCLE.length],
-      })),
-    [certificates]
-  );
+  const certificateCards = useMemo<FolderPreviewCard[]>(() => {
+    const selected = certificates.filter((c) => c.showInFolder);
+    const source = selected.length > 0 ? selected : certificates;
+    return source.slice(0, 4).map((cert, idx) => ({
+      id: cert.id,
+      title: cert.title,
+      subtitle: `${cert.issuer} · ${cert.date}`,
+      imageUrl: cert.imageUrl || undefined,
+      accent: ACCENT_CYCLE[idx % ACCENT_CYCLE.length],
+    }));
+  }, [certificates]);
 
   const techStackCards = useMemo<FolderPreviewCard[]>(() => {
+    const selected = techStack.filter((item) => item.showInFolder);
+    const source = selected.length > 0 ? selected : techStack;
     const grouped = new Map<string, string[]>();
-    for (const item of techStack) {
-      const cat = item.category?.trim() || 'Technology';
+    for (const item of source) {
+      const cat = item.category?.trim() || 'Skill';
       const list = grouped.get(cat) ?? [];
       list.push(item.name);
       grouped.set(cat, list);
@@ -85,7 +87,7 @@ export function HeroAbout({
       .map(([category, names], idx) => ({
         id: `stack-group-${category}`,
         title: category,
-        subtitle: `${names.length} ${names.length === 1 ? 'technology' : 'technologies'}`,
+        subtitle: `${names.length} ${names.length === 1 ? 'skill' : 'skills'}`,
         accent: ACCENT_CYCLE[idx % ACCENT_CYCLE.length],
         items: names,
       }));
@@ -123,7 +125,7 @@ export function HeroAbout({
                 className="inline-flex min-h-12 cursor-pointer items-center gap-2.5 rounded-xl bg-blue-600 px-6 py-3 text-sm font-semibold text-white whitespace-nowrap shadow-[0_6px_22px_rgba(37,99,235,0.35)] transition-colors duration-150 hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
               >
                 <Layers className="h-4 w-4" aria-hidden="true" />
-                View Tech Stack
+                View My Skill
               </button>
             </div>
           </div>
@@ -199,14 +201,14 @@ export function HeroAbout({
           {/* Right: Core Tech Stack */}
           <div className="lg:col-span-7">
             <div className="flex items-baseline justify-between gap-4">
-              <h3 className="font-display text-xl font-bold text-white">Tech Stack</h3>
+              <h3 className="font-display text-xl font-bold text-white">My Skill</h3>
               <span className="font-mono text-xs text-zinc-400 tabular-nums">
-                {techStack.length} technologies
+                {techStack.length} {techStack.length === 1 ? 'skill' : 'skills'}
               </span>
             </div>
 
             {techStack.length === 0 ? (
-              <p className="mt-6 text-sm text-zinc-400">Tech stack coming soon.</p>
+              <p className="mt-6 text-sm text-zinc-400">Skills coming soon.</p>
             ) : (
               <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
                 {techStack.map((item) => (
@@ -245,9 +247,9 @@ export function HeroAbout({
           />
           <GlassFolderCard
             count={techStack.length}
-            label="Tech Stack"
+            label="My Skill"
             cards={techStackCards}
-            emptyMessage="Tech stack coming soon"
+            emptyMessage="Skills coming soon"
             onExploreAll={() => onSelectPortfolioTab('stack')}
           />
         </div>

@@ -4,12 +4,14 @@ export interface Profile {
   school: string;
   bio: string;
   photoUrl: string;
+  heroImageUrl: string;
 }
 
 export interface TechItem {
   id: string;
   name: string;
   category: string;
+  showInFolder?: boolean;
 }
 
 export interface Project {
@@ -20,6 +22,7 @@ export interface Project {
   imageUrl: string;
   liveUrl: string;
   githubUrl: string;
+  showInFolder?: boolean;
   createdAt: string;
 }
 
@@ -29,6 +32,14 @@ export interface Certificate {
   issuer: string;
   date: string;
   imageUrl: string;
+  showInFolder?: boolean;
+  createdAt: string;
+}
+
+export interface GalleryPhoto {
+  id: string;
+  imageUrl: string;
+  caption: string;
   createdAt: string;
 }
 
@@ -45,6 +56,7 @@ export interface PortfolioContent {
   techStack: TechItem[];
   projects: Project[];
   certificates: Certificate[];
+  gallery: GalleryPhoto[];
   contacts: ContactLinks;
 }
 

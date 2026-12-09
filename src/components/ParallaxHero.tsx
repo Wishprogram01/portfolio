@@ -1,13 +1,18 @@
 import { ChevronDown } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 
-const HERO_SCENE_URL = '/src/assets/images/hero_twilight_mountains_1796563364490.jpg';
+const DEFAULT_HERO_SCENE_URL = '/src/assets/images/hero_twilight_mountains_1796563364490.jpg';
+
+interface ParallaxHeroProps {
+  heroImageUrl?: string;
+}
 
 function clamp01(value: number): number {
   return Math.max(0, Math.min(1, value));
 }
 
-export function ParallaxHero() {
+export function ParallaxHero({ heroImageUrl }: ParallaxHeroProps) {
+  const sceneUrl = heroImageUrl?.trim() || DEFAULT_HERO_SCENE_URL;
   const sectionRef = useRef<HTMLElement>(null);
   const bgRef = useRef<HTMLDivElement>(null);
   const textRef = useRef<HTMLDivElement>(null);
@@ -15,17 +20,19 @@ export function ParallaxHero() {
   const hintRef = useRef<HTMLAnchorElement>(null);
 
   useEffect(() => {
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let rafId = 0;
+    let currentProgress = 0;
 
-    const update = () => {
-      rafId = 0;
+    const getTargetProgress = () => {
       const section = sectionRef.current;
-      if (!section) return;
-
+      if (!section) return 0;
       const rect = section.getBoundingClientRect();
       const totalScrollable = Math.max(1, section.offsetHeight - window.innerHeight);
-      const progress = clamp01(-rect.top / totalScrollable);
+      return clamp01(-rect.top / totalScrollable);
+    };
 
+    const applyProgress = (progress: number) => {
       if (bgRef.current) {
         const scale = 1 + progress * 0.16;
         const translateY = progress * 10;
@@ -33,7 +40,6 @@ export function ParallaxHero() {
       }
 
       if (textRef.current) {
-        // Hidden cleanly at scrollY=0, then rises smoothly from the horizon on scroll
         const yVh = 38 - progress * 62;
         const scale = 0.92 + progress * 0.12;
         const fadeIn = clamp01((progress - 0.03) / 0.18);
@@ -55,13 +61,33 @@ export function ParallaxHero() {
       }
     };
 
+    const tick = () => {
+      rafId = 0;
+      const targetProgress = getTargetProgress();
+      if (prefersReducedMotion) {
+        currentProgress = targetProgress;
+        applyProgress(currentProgress);
+        return;
+      }
+      const diff = targetProgress - currentProgress;
+      if (Math.abs(diff) < 0.0005) {
+        currentProgress = targetProgress;
+        applyProgress(currentProgress);
+        return;
+      }
+      currentProgress += diff * 0.28;
+      applyProgress(currentProgress);
+      rafId = window.requestAnimationFrame(tick);
+    };
+
     const onScroll = () => {
       if (!rafId) {
-        rafId = window.requestAnimationFrame(update);
+        rafId = window.requestAnimationFrame(tick);
       }
     };
 
-    update();
+    currentProgress = getTargetProgress();
+    applyProgress(currentProgress);
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll, { passive: true });
     return () => {
@@ -84,8 +110,8 @@ export function ParallaxHero() {
           className="absolute inset-0 will-change-transform"
         >
           <img
-            src={HERO_SCENE_URL}
-            alt="Moonlit mountain ridge at twilight"
+            src={sceneUrl}
+            alt="Hero scenic backdrop"
             referrerPolicy="no-referrer"
             className="h-full w-full object-cover object-center"
           />

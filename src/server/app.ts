@@ -31,6 +31,7 @@ import {
 import {
   validateCertificateInput,
   validateContactsInput,
+  validateGalleryPhotoInput,
   validateProfileInput,
   validateProjectInput,
   validateTechItemInput,
@@ -420,6 +421,46 @@ export function createApp(): express.Express {
     }
   });
 
+  // Protected: Gallery Montage CRUD
+  app.post('/api/admin/gallery', checkCsrf, requireAdmin, async (req, res) => {
+    const validated = validateGalleryPhotoInput(req.body);
+    if (!validated.ok) {
+      res.status(400).json({ error: validated.error });
+      return;
+    }
+    try {
+      const content = await readPortfolioContent();
+      const photo = {
+        id: `gal-${crypto.randomUUID()}`,
+        ...validated.data,
+        createdAt: new Date().toISOString(),
+      };
+      content.gallery.push(photo);
+      const saved = await writePortfolioContent(content);
+      res.status(201).json({ photo, content: saved });
+    } catch (err) {
+      console.error('Create gallery photo failed:', err);
+      respondServerError(res, err, 'Failed to add gallery photo.');
+    }
+  });
+
+  app.delete('/api/admin/gallery/:id', checkCsrf, requireAdmin, async (req, res) => {
+    try {
+      const content = await readPortfolioContent();
+      const before = content.gallery.length;
+      content.gallery = content.gallery.filter((g) => g.id !== req.params.id);
+      if (content.gallery.length === before) {
+        res.status(404).json({ error: 'Gallery photo not found.' });
+        return;
+      }
+      const saved = await writePortfolioContent(content);
+      res.json(saved);
+    } catch (err) {
+      console.error('Delete gallery photo failed:', err);
+      respondServerError(res, err, 'Failed to delete gallery photo.');
+    }
+  });
+
   // Protected: Update Contact Links
   app.put('/api/admin/contacts', checkCsrf, requireAdmin, async (req, res) => {
     const validated = validateContactsInput(req.body);
@@ -464,7 +505,7 @@ export function createApp(): express.Express {
         }
         const folderParam = req.body?.folder;
         const folder =
-          folderParam === 'profile' || folderParam === 'certificates'
+          folderParam === 'profile' || folderParam === 'certificates' || folderParam === 'gallery'
             ? folderParam
             : 'projects';
         const result = await saveUploadedImage(req.file.buffer, folder);

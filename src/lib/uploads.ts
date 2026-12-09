@@ -13,7 +13,7 @@ export function getUploadMode(): 'vercel-blob' | 'local-uploads' {
 
 export async function saveUploadedImage(
   buffer: Buffer,
-  folder: 'profile' | 'projects' | 'certificates' = 'projects'
+  folder: 'profile' | 'projects' | 'certificates' | 'gallery' = 'projects'
 ): Promise<{ url: string; mode: 'vercel-blob' | 'local-uploads' }> {
   if (!buffer || buffer.length === 0) {
     throw new Error('Uploaded file is empty.');
@@ -27,7 +27,7 @@ export async function saveUploadedImage(
     throw new Error('Unsupported image format. Please upload PNG, JPG, WebP, or GIF.');
   }
 
-  const safeFolder = ['profile', 'projects', 'certificates'].includes(folder)
+  const safeFolder = ['profile', 'projects', 'certificates', 'gallery'].includes(folder)
     ? folder
     : 'projects';
   const filename = `${safeFolder}-${crypto.randomUUID()}.${detected.ext}`;

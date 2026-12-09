@@ -73,38 +73,60 @@ export function PortfolioSection({
   const whiteVeilRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let rafId = 0;
+    let currentProgress = 0;
 
-    const update = () => {
-      rafId = 0;
+    const getTargetProgress = () => {
       const el = transitionRef.current;
-      if (!el) return;
-
+      if (!el) return 0;
       const rect = el.getBoundingClientRect();
       const span = Math.max(1, el.offsetHeight + window.innerHeight);
-      const progress = clamp01((window.innerHeight - rect.top) / span);
+      return clamp01((window.innerHeight - rect.top) / span);
+    };
 
+    const applyProgress = (progress: number) => {
       if (bannerRef.current) {
-        const zoomP = clamp01((progress - 0.15) / 0.6);
-        const scale = 0.88 + zoomP * 1.45;
-        const rotate = -zoomP * 3;
-        const fadeIn = clamp01((progress - 0.08) / 0.25);
-        const fadeOut = 1 - clamp01((progress - 0.65) / 0.2);
+        const zoomP = clamp01((progress - 0.12) / 0.6);
+        const scale = 0.86 + zoomP * 0.28;
+        const rotate = -zoomP * 1.5;
+        const fadeIn = clamp01((progress - 0.05) / 0.18);
+        const fadeOut = 1 - clamp01((progress - 0.68) / 0.18);
         bannerRef.current.style.transform = `scale(${scale}) rotate(${rotate}deg)`;
         bannerRef.current.style.opacity = String(fadeIn * fadeOut);
       }
 
       if (whiteVeilRef.current) {
-        const whiteOpacity = clamp01((progress - 0.56) / 0.24);
+        const whiteOpacity = clamp01((progress - 0.62) / 0.24);
         whiteVeilRef.current.style.opacity = String(whiteOpacity);
       }
     };
 
-    const onScroll = () => {
-      if (!rafId) rafId = window.requestAnimationFrame(update);
+    const tick = () => {
+      rafId = 0;
+      const targetProgress = getTargetProgress();
+      if (prefersReducedMotion) {
+        currentProgress = targetProgress;
+        applyProgress(currentProgress);
+        return;
+      }
+      const diff = targetProgress - currentProgress;
+      if (Math.abs(diff) < 0.0005) {
+        currentProgress = targetProgress;
+        applyProgress(currentProgress);
+        return;
+      }
+      currentProgress += diff * 0.28;
+      applyProgress(currentProgress);
+      rafId = window.requestAnimationFrame(tick);
     };
 
-    update();
+    const onScroll = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(tick);
+    };
+
+    currentProgress = getTargetProgress();
+    applyProgress(currentProgress);
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll, { passive: true });
     return () => {
@@ -144,16 +166,16 @@ export function PortfolioSection({
       {/* Scroll-driven oversized PORTFOLIO dark-to-light transition matching reference */}
       <div
         ref={transitionRef}
-        className="relative h-[95vh] w-full overflow-x-clip bg-[#030712] md:h-[115vh]"
+        className="relative h-[135vh] w-full overflow-x-clip bg-[#030712] md:h-[155vh]"
       >
         <div className="sticky top-0 flex h-screen w-full items-center justify-center overflow-hidden bg-[#030712]">
           <TopographicBg tone="dark" />
 
           <div
             ref={bannerRef}
-            className="relative z-10 select-none px-4 text-center will-change-transform"
+            className="relative z-10 select-none px-6 text-center will-change-transform"
           >
-            <span className="font-display text-[15vw] leading-none font-black tracking-tighter text-white">
+            <span className="block font-display text-[clamp(2.75rem,9.5vw,8.5rem)] leading-none font-black tracking-tight text-white">
               PORTFOLIO
             </span>
           </div>
@@ -228,7 +250,7 @@ export function PortfolioSection({
                 }`}
               >
                 <Layers className="h-4 w-4" aria-hidden="true" />
-                <span>Tech Stack</span>
+                <span>My Skill</span>
               </button>
             </div>
           </div>
@@ -390,7 +412,7 @@ export function PortfolioSection({
 
           {/* Tech Stack Tab Panel */}
           {activeTab === 'stack' && (
-            <div role="tabpanel" aria-label="Tech Stack" className="mt-12">
+            <div role="tabpanel" aria-label="My Skill" className="mt-12">
               {categories.length > 2 && (
                 <div className="mb-8 flex flex-wrap justify-center gap-1.5">
                   {categories.map((cat) => {
@@ -416,7 +438,7 @@ export function PortfolioSection({
               {filteredStack.length === 0 ? (
                 <div className="mx-auto max-w-xl rounded-2xl border border-zinc-100 bg-white px-8 py-14 text-center shadow-[0_10px_34px_rgba(0,0,0,0.06)]">
                   <p className="font-display text-lg font-bold text-zinc-900">
-                    Tech stack coming soon
+                    Skills coming soon
                   </p>
                 </div>
               ) : (

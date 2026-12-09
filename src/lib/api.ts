@@ -2,6 +2,7 @@ import type {
   AuthStatus,
   Certificate,
   ContactLinks,
+  GalleryPhoto,
   PortfolioContent,
   Profile,
   Project,
@@ -138,6 +139,21 @@ export function deleteCertificate(id: string): Promise<PortfolioContent> {
   });
 }
 
+export function createGalleryPhoto(
+  data: Omit<GalleryPhoto, 'id' | 'createdAt'>
+): Promise<{ photo: GalleryPhoto; content: PortfolioContent }> {
+  return requestJson('/api/admin/gallery', {
+    method: 'POST',
+    body: JSON.stringify(data),
+  });
+}
+
+export function deleteGalleryPhoto(id: string): Promise<PortfolioContent> {
+  return requestJson(`/api/admin/gallery/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+  });
+}
+
 export function saveContacts(contacts: ContactLinks): Promise<PortfolioContent> {
   return requestJson<PortfolioContent>('/api/admin/contacts', {
     method: 'PUT',
@@ -147,7 +163,7 @@ export function saveContacts(contacts: ContactLinks): Promise<PortfolioContent> 
 
 export function uploadImageFile(
   file: File,
-  folder: 'profile' | 'projects' | 'certificates'
+  folder: 'profile' | 'projects' | 'certificates' | 'gallery'
 ): Promise<{ url: string; mode: 'vercel-blob' | 'local-uploads' }> {
   const formData = new FormData();
   formData.append('file', file);

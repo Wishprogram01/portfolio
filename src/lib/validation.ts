@@ -1,6 +1,7 @@
 import type {
   Certificate,
   ContactLinks,
+  GalleryPhoto,
   Profile,
   Project,
   TechItem,
@@ -51,16 +52,20 @@ export function validateProfileInput(input: unknown): ValidationResult<Profile> 
   const school = sanitizeText(body.school, 240);
   const bio = sanitizeText(body.bio, 600);
   const photoUrl = sanitizeText(body.photoUrl, 500);
+  const heroImageUrl = sanitizeText(body.heroImageUrl, 500);
 
   if (!name) return { ok: false, error: 'Name is required.' };
   if (!role) return { ok: false, error: 'Role is required.' };
   if (!isSafeImageUrl(photoUrl)) {
     return { ok: false, error: 'Photo URL must be a valid http(s) URL or uploaded image path.' };
   }
+  if (!isSafeImageUrl(heroImageUrl)) {
+    return { ok: false, error: 'Hero background URL must be a valid http(s) URL or uploaded image path.' };
+  }
 
   return {
     ok: true,
-    data: { name, role, school, bio, photoUrl },
+    data: { name, role, school, bio, photoUrl, heroImageUrl },
   };
 }
 
@@ -71,12 +76,13 @@ export function validateTechItemInput(input: unknown): ValidationResult<Omit<Tec
   const body = input as Record<string, unknown>;
   const name = sanitizeText(body.name, 60);
   const category = sanitizeText(body.category, 60) || 'Technology';
+  const showInFolder = Boolean(body.showInFolder);
 
   if (!name) return { ok: false, error: 'Technology name is required.' };
 
   return {
     ok: true,
-    data: { name, category },
+    data: { name, category, showInFolder },
   };
 }
 
@@ -110,6 +116,7 @@ export function validateProjectInput(
   const imageUrl = sanitizeText(body.imageUrl, 500);
   const liveUrl = sanitizeText(body.liveUrl, 500);
   const githubUrl = sanitizeText(body.githubUrl, 500);
+  const showInFolder = Boolean(body.showInFolder);
 
   if (!title) return { ok: false, error: 'Project title is required.' };
   if (!description) return { ok: false, error: 'Project description is required.' };
@@ -125,7 +132,7 @@ export function validateProjectInput(
 
   return {
     ok: true,
-    data: { title, description, techTags, imageUrl, liveUrl, githubUrl },
+    data: { title, description, techTags, imageUrl, liveUrl, githubUrl, showInFolder },
   };
 }
 
@@ -140,6 +147,7 @@ export function validateCertificateInput(
   const issuer = sanitizeText(body.issuer, 140);
   const date = sanitizeText(body.date, 60);
   const imageUrl = sanitizeText(body.imageUrl, 500);
+  const showInFolder = Boolean(body.showInFolder);
 
   if (!title) return { ok: false, error: 'Certificate title is required.' };
   if (!issuer) return { ok: false, error: 'Issuer is required.' };
@@ -150,7 +158,30 @@ export function validateCertificateInput(
 
   return {
     ok: true,
-    data: { title, issuer, date, imageUrl },
+    data: { title, issuer, date, imageUrl, showInFolder },
+  };
+}
+
+export function validateGalleryPhotoInput(
+  input: unknown
+): ValidationResult<Omit<GalleryPhoto, 'id' | 'createdAt'>> {
+  if (!input || typeof input !== 'object') {
+    return { ok: false, error: 'Invalid gallery photo payload.' };
+  }
+  const body = input as Record<string, unknown>;
+  const imageUrl = sanitizeText(body.imageUrl, 500);
+  const caption = sanitizeText(body.caption, 140);
+
+  if (!imageUrl) {
+    return { ok: false, error: 'Please upload a photo.' };
+  }
+  if (!isSafeImageUrl(imageUrl)) {
+    return { ok: false, error: 'Photo URL must be a valid http(s) URL or uploaded image path.' };
+  }
+
+  return {
+    ok: true,
+    data: { imageUrl, caption },
   };
 }
 
